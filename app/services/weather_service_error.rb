@@ -1,0 +1,2 @@
+class WeatherServiceError < StandardError
+end
