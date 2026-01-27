@@ -14,9 +14,6 @@ HTTP service that reports Melbourne weather with automatic failover and caching.
 # Install dependencies
 bundle install
 
-# Create database
-rails db:create
-
 # Set environment variables
 export WEATHERSTACK_API_KEY="your_weatherstack_api_key"
 export OPEN_WEATHER_MAP_API_KEY="your_openweathermap_api_key"
