@@ -84,5 +84,3 @@ Each request includes automated test assertions.
 - Service layer pattern with provider adapters
 - In-memory caching (can be swapped with Redis)
 - Clean separation of concerns following SOLID principles
-
-See `IMPLEMENTATION.md` for detailed architecture and design decisions.
