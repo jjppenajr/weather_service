@@ -1,0 +1,616 @@
+{
+  "info": {
+    "_postman_id": "weather-service-collection",
+    "name": "Weather Service",
+    "description": "API tests for Melbourne Weather Service with automatic failover and caching",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Get Weather - Default Melbourne",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function() {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response is valid JSON', function() {",
+              "    pm.response.to.be.json;",
+              "});",
+              "",
+              "pm.test('Response contains temperature_degrees', function() {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('temperature_degrees');",
+              "});",
+              "",
+              "pm.test('Response contains wind_speed', function() {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('wind_speed');",
+              "});",
+              "",
+              "pm.test('temperature_degrees is a number', function() {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.temperature_degrees).to.be.a('number');",
+              "});",
+              "",
+              "pm.test('wind_speed is a number', function() {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.wind_speed).to.be.a('number');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/v1/weather",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["v1", "weather"]
+        },
+        "description": "Get weather for Melbourne (default city). Tests basic response structure and data types."
+      },
+      "response": []
+    },
+    {
+      "name": "Get Weather - Melbourne with City Parameter",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function() {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response contains required fields', function() {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.all.keys('temperature_degrees', 'wind_speed');",
+              "});",
+              "",
+              "pm.test('Values are reasonable for Melbourne', function() {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.temperature_degrees).to.be.within(-10, 50);",
+              "    pm.expect(jsonData.wind_speed).to.be.within(0, 100);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/v1/weather?city=melbourne",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["v1", "weather"],
+          "query": [
+            {
+              "key": "city",
+              "value": "melbourne"
+            }
+          ]
+        },
+        "description": "Get weather for Melbourne explicitly with city parameter. Validates response structure."
+      },
+      "response": []
+    },
+    {
+      "name": "Get Weather - Sydney",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function() {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response is valid JSON with required fields', function() {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.all.keys('temperature_degrees', 'wind_speed');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/v1/weather?city=Sydney",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["v1", "weather"],
+          "query": [
+            {
+              "key": "city",
+              "value": "Sydney"
+            }
+          ]
+        },
+        "description": "Get weather for Sydney using city parameter. Tests multi-city support."
+      },
+      "response": []
+    },
+    {
+      "name": "Get Weather - Brisbane",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function() {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response contains valid weather data', function() {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.all.keys('temperature_degrees', 'wind_speed');",
+              "    pm.expect(jsonData.temperature_degrees).to.be.a('number');",
+              "    pm.expect(jsonData.wind_speed).to.be.a('number');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/v1/weather?city=Brisbane",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["v1", "weather"],
+          "query": [
+            {
+              "key": "city",
+              "value": "Brisbane"
+            }
+          ]
+        },
+        "description": "Get weather for Brisbane (Australian city). Tests city parameter with different Australian location."
+      },
+      "response": []
+    },
+    {
+      "name": "Get Weather - Perth",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function() {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response contains valid weather data', function() {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.all.keys('temperature_degrees', 'wind_speed');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/v1/weather?city=Perth",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["v1", "weather"],
+          "query": [
+            {
+              "key": "city",
+              "value": "Perth"
+            }
+          ]
+        },
+        "description": "Get weather for Perth (Australian city)."
+      },
+      "response": []
+    },
+    {
+      "name": "Get Weather - Adelaide",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function() {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response contains valid weather data', function() {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.all.keys('temperature_degrees', 'wind_speed');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/v1/weather?city=Adelaide",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["v1", "weather"],
+          "query": [
+            {
+              "key": "city",
+              "value": "Adelaide"
+            }
+          ]
+        },
+        "description": "Get weather for Adelaide (Australian city)."
+      },
+      "response": []
+    },
+    {
+      "name": "Get Weather - Hobart",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function() {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response contains valid weather data', function() {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.all.keys('temperature_degrees', 'wind_speed');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/v1/weather?city=Hobart",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["v1", "weather"],
+          "query": [
+            {
+              "key": "city",
+              "value": "Hobart"
+            }
+          ]
+        },
+        "description": "Get weather for Hobart (Australian city)."
+      },
+      "response": []
+    },
+    {
+      "name": "Get Weather - Canberra",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function() {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response contains valid weather data', function() {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.all.keys('temperature_degrees', 'wind_speed');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/v1/weather?city=Canberra",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["v1", "weather"],
+          "query": [
+            {
+              "key": "city",
+              "value": "Canberra"
+            }
+          ]
+        },
+        "description": "Get weather for Canberra (Australian city)."
+      },
+      "response": []
+    },
+    {
+      "name": "Cache Test - First Request",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function() {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response time recorded for cache comparison', function() {",
+              "    pm.environment.set('first_response_time', pm.response.responseTime);",
+              "    pm.expect(pm.response.responseTime).to.exist;",
+              "});",
+              "",
+              "pm.test('Save response for later comparison', function() {",
+              "    var jsonData = pm.response.json();",
+              "    pm.environment.set('cached_temperature', jsonData.temperature_degrees);",
+              "    pm.environment.set('cached_wind_speed', jsonData.wind_speed);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/v1/weather?city=melbourne",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["v1", "weather"],
+          "query": [
+            {
+              "key": "city",
+              "value": "melbourne"
+            }
+          ]
+        },
+        "description": "First request to establish cache. Records response time for comparison with subsequent requests."
+      },
+      "response": []
+    },
+    {
+      "name": "Cache Test - Second Request (Within 3 seconds)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function() {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response has temperature_degrees and wind_speed', function() {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('temperature_degrees');",
+              "    pm.expect(jsonData).to.have.property('wind_speed');",
+              "});",
+              "",
+              "pm.test('Response time recorded for cache performance', function() {",
+              "    var secondTime = pm.response.responseTime;",
+              "    var firstTime = parseInt(pm.environment.get('first_response_time'));",
+              "    console.log('First request: ' + firstTime + 'ms, Second request: ' + secondTime + 'ms');",
+              "    pm.environment.set('second_response_time', secondTime);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/v1/weather?city=melbourne",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["v1", "weather"],
+          "query": [
+            {
+              "key": "city",
+              "value": "melbourne"
+            }
+          ]
+        },
+        "description": "Second request within 3 seconds. Should return cached data from first request. Run this immediately after the first cache test."
+      },
+      "response": []
+    },
+    {
+      "name": "Response Format Validation",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function() {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Content-Type is application/json', function() {",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "",
+              "pm.test('Response JSON structure is correct', function() {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(Object.keys(jsonData).sort()).to.eql(['temperature_degrees', 'wind_speed']);",
+              "});",
+              "",
+              "pm.test('temperature_degrees is integer', function() {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.temperature_degrees % 1).to.equal(0);",
+              "});",
+              "",
+              "pm.test('wind_speed is integer', function() {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.wind_speed % 1).to.equal(0);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/v1/weather",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["v1", "weather"]
+        },
+        "description": "Validates exact response format matches PDF specification: JSON with temperature_degrees and wind_speed."
+      },
+      "response": []
+    },
+    {
+      "name": "Error Handling - Missing API Keys",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Response is valid JSON', function() {",
+              "    pm.response.to.be.json;",
+              "});",
+              "",
+              "pm.test('Response status is either success (200) or error (503/500)', function() {",
+              "    var status = pm.response.code;",
+              "    pm.expect([200, 500, 503]).to.include(status);",
+              "});",
+              "",
+              "pm.test('Response contains weather data or error message', function() {",
+              "    var jsonData = pm.response.json();",
+              "    var hasWeatherData = jsonData.hasOwnProperty('temperature_degrees') && jsonData.hasOwnProperty('wind_speed');",
+              "    var hasError = jsonData.hasOwnProperty('error');",
+              "    pm.expect(hasWeatherData || hasError).to.be.true;",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/v1/weather",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["v1", "weather"]
+        },
+        "description": "Test error handling. If API keys are configured, returns weather data (200). If not configured, returns error (503/500) with message."
+      },
+      "response": []
+    },
+    {
+      "name": "Invalid Request - Unsupported Method",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('POST request does not return 200', function() {",
+              "    var status = pm.response.code;",
+              "    pm.expect([405, 404]).to.include(status);",
+              "});",
+              "",
+              "pm.test('Response indicates method not allowed', function() {",
+              "    var status = pm.response.code;",
+              "    pm.expect(status).to.not.equal(200);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/v1/weather",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["v1", "weather"]
+        },
+        "description": "Test that only GET requests are supported. POST should return 404 or 405."
+      },
+      "response": []
+    },
+    {
+      "name": "Invalid Request - Wrong Endpoint",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Wrong endpoint returns 404 Not Found', function() {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/v1/weather/invalid",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["v1", "weather", "invalid"]
+        },
+        "description": "Test that invalid endpoints return 404 Not Found."
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "cached_temperature",
+      "value": ""
+    },
+    {
+      "key": "cached_wind_speed",
+      "value": ""
+    },
+    {
+      "key": "first_response_time",
+      "value": ""
+    }
+  ]
+}

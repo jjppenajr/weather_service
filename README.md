@@ -52,11 +52,25 @@ Response:
 
 ## Testing
 
+### RSpec Tests
+
 ```bash
 bundle exec rspec
 ```
 
 All 24 tests pass with 0 failures.
+
+### Postman Tests
+
+1. Import `weather_service.postman_collection.json` into Postman
+2. Run the collection to test:
+   - All Australian cities (Melbourne, Sydney, Brisbane, Perth, Adelaide, Hobart, Canberra)
+   - Cache behavior
+   - Response format validation
+   - Error handling
+   - Invalid requests
+
+Each request includes automated test assertions.
 
 ## Features
 
