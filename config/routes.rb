@@ -1,5 +1,5 @@
 Rails.application.routes.draw do
-  scope module: 'api' do
+  scope module: "api" do
     namespace :v1 do
       get "weather", to: "weather#show"
     end
