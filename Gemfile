@@ -28,7 +28,7 @@ gem "bootsnap", require: false
 # gem "rack-cors"
 
 # HTTP client
-gem "httparty", "~> 0.22.0"
+gem "httparty", "~> 0.24.2"
 
 # Load environment variables from .env file
 gem "dotenv-rails", "~> 3.1"
