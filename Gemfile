@@ -41,7 +41,7 @@ group :development, :test do
   gem "rspec-rails", "~> 7.0"
   gem "factory_bot_rails", "~> 6.4"
   gem "vcr", "~> 6.2"
-  gem "webmock", "~> 3.23"
+  gem "webmock", "~> 3.26"
 
   # Static analysis for security vulnerabilities [https://brakemanscanner.org/]
   gem "brakeman", require: false
